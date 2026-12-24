@@ -4,6 +4,7 @@ import { fieldAt, REST, OneEuro, Dwell, Scan, Press, Gaze, Head, pitch, Hum } fr
 import { Synth, render, wav, CHORD_SOUNDS, TUNE_SOUNDS, SPACES } from './synth.js';
 import { Tracker } from './tracker.js';
 import { TEXT } from './text.js';
+import { Link } from './link.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const S = { lang: (navigator.language || 'en').startsWith('de') ? 'de' : 'en', aim: '', press: 'dwell', dwell: 900, scan: 1300, reach: 1, dot: true, hum: false, volume: 0.9, own: true, midi: '', camera: '' };
@@ -49,6 +50,19 @@ function midiOut(e) {
 }
 function panic() { const p = port(); if (p) for (const c of [0, 1, 2, 3, 9]) p.send([0xb0 | c, 123, 0]); midiChord = []; midiHum = 0; }
 
+/* D4WN: its track plays instead of 3Y3's own band. Chords and notes only, D4WN has the beat, the key and the grid */
+const link = new Link(), daw = { on: false, chord: -1 };
+link.onChange = () => {
+  const on = link.linked;
+  if (on !== daw.on) { daw.on = on; daw.chord = -1; if (ctx) { halt(); if (['BEAT', 'LOOP', 'SOUND'].includes(page)) open('CHORDS'); say(on ? 'dawOn' : 'dawOff', 5000); } }
+  if (ctx) build();
+};
+const tellDaw = (more = {}) => link.send({
+  chord: daw.chord, hum: humNow, field: field, fill: field >= 0 ? +dwell.fill[field].toFixed(2) : 0,
+  v: face && performance.now() - faceAt < 700 ? [clip(face.mouth * 1.6), S.hum && mic ? clip(loud) : null, clip(0.5 + (S.aim === 'head' ? 0 : face.head[0] - (head.zero?.[0] ?? 0)) * 1.8), clip(face.brows * 1.4)] : [null, S.hum && mic ? clip(loud) : null, null, null], ...more });
+const clip = (x) => +Math.min(1, Math.max(0, x)).toFixed(3);
+let loud = 0, told = 0;
+
 /* saving: played again, offline, by the same synth */
 function give(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 const stamp = () => `${band.bpm}bpm ${KEYS[band.key].replace('#', 's')} ${band.mood}`;
@@ -79,8 +93,8 @@ const HUES = ['#00d4ff', '#3d8bff', '#9a6bff', '#ff5fc4', '#ff7a5c', '#ffc247', 
 const next = (list, v) => list[(list.indexOf(v) + 1) % list.length];
 const change = (o) => { synth.play({ what: 'set', ...o }); song.push({ what: 'set', t: ctx.currentTime, ...o }); };
 const PAGES = {
-  CHORDS: () => HUES.map((c, i) => ({ b: chordName(band.key, band.mood, i), s: chordFull(band.key, band.mood, i), c, on: band.chord === i, act: () => { go(); band.pickChord(i); } })),
-  MELODY: () => HUES.map((c, i) => ({ b: noteName(tuneNote(band.key, band.mood, i)), s: '●'.repeat(i + 1), c, again: true, act: () => { go(); band.pickTune(i); } })),
+  CHORDS: () => (daw.on ? HUES.map((c, i) => ({ b: link.words?.chords?.[i] ?? '–', s: '', c, on: daw.chord === i, act: () => { daw.chord = i; tellDaw(); } })) : HUES.map((c, i) => ({ b: chordName(band.key, band.mood, i), s: chordFull(band.key, band.mood, i), c, on: band.chord === i, act: () => { go(); band.pickChord(i); } }))),
+  MELODY: () => (daw.on ? HUES.map((c, i) => ({ b: link.words?.notes?.[i] ?? '–', s: '●'.repeat(i + 1), c, again: true, act: () => tellDaw({ pick: i }) })) : HUES.map((c, i) => ({ b: noteName(tuneNote(band.key, band.mood, i)), s: '●'.repeat(i + 1), c, again: true, act: () => { go(); band.pickTune(i); } }))),
   BEAT: () => [...LANES.map((l, i) => ({ b: T(l), dots: band.lanes[l], c: HUES[i], on: band.lanes[l] > 0, act: () => { go(); band.cycle(l); } })), { b: T('STOPALL'), s: '', c: '#ff5a5a', act: halt }],
   LOOP: () => [
     { b: T(band.rec === 'on' ? 'recording' : band.rec === 'armed' ? 'armed' : 'record'), s: T('layers', band.layers.length), c: '#ff5a5a', on: band.rec !== 'off', act: () => { go(); band.record(); } },
@@ -103,10 +117,10 @@ const PAGES = {
     { b: T('calmer'), s: time(), c: HUES[0], again: true, act: () => pace(1) },
     S.aim === 'eyes' ? { b: T('learn'), s: '20 ' + T('sec'), c: HUES[2], act: learn } : S.aim === 'head' ? { b: T('centre'), s: '', c: HUES[2], act: () => { if (face) head.center(face); } } : { b: '', none: true },
     { b: T('humOn'), s: T(S.hum ? 'on' : 'off'), c: HUES[3], on: S.hum, act: () => setHum(!S.hum) },
-    { b: T('softer'), s: Math.round(S.volume * 100) + ' %', c: HUES[1], again: true, act: () => volume(-0.1) },
-    { b: T('louder'), s: Math.round(S.volume * 100) + ' %', c: HUES[1], again: true, act: () => volume(0.1) },
+    ...(daw.on ? [{ b: '', none: true }, { b: '', none: true }] : [{ b: T('softer'), s: Math.round(S.volume * 100) + ' %', c: HUES[1], again: true, act: () => volume(-0.1) },
+    { b: T('louder'), s: Math.round(S.volume * 100) + ' %', c: HUES[1], again: true, act: () => volume(0.1) }]),
     { b: T('dot'), s: T(S.dot ? 'on' : 'off'), c: HUES[5], on: S.dot, act: () => { S.dot = !S.dot; keep(); } }],
-  MORE: () => ['CHORDS', 'MELODY', 'BEAT', 'LOOP', 'SOUND', 'SETUP', 'PAUSE'].map((p, i) => ({ b: T(p), s: '', c: HUES[i], on: p === before, act: () => open(p) })),
+  MORE: () => (daw.on ? [['CHORDS', 0], ['MELODY', 1], null, ['STOP', 4], ['SETUP', 5], ['PAUSE', 6], null].map((x) => (!x ? { b: '', none: true } : x[0] === 'STOP' ? { b: T('STOPALL'), s: '', c: '#ff5a5a', act: () => { daw.chord = -1; tellDaw(); open(before); } } : { b: T(x[0]), s: '', c: HUES[x[1]], on: x[0] === before, act: () => open(x[0]) })) : ['CHORDS', 'MELODY', 'BEAT', 'LOOP', 'SOUND', 'SETUP', 'PAUSE'].map((p, i) => ({ b: T(p), s: '', c: HUES[i], on: p === before, act: () => open(p) }))),
   PAUSE: () => [{ b: T('goon'), s: '', c: HUES[6], slow: 2.2, act: () => open(before === 'PAUSE' ? 'CHORDS' : before) }, ...Array.from({ length: 6 }, () => ({ b: '', none: true }))],
 };
 const time = () => ((S.aim === 'key' ? S.scan : S.dwell) / 1000).toFixed(1) + ' ' + T('sec');
@@ -202,7 +216,7 @@ function draw(lost, now) {
   const d = $('dot'), see = S.dot && S.aim !== 'pointer' && S.aim !== 'key' && !lost && Number.isFinite(spot[0]);
   d.hidden = !see; if (see) d.style.transform = `translate(${Math.min(0.99, Math.max(0.01, spot[0])) * innerWidth}px, ${Math.min(0.98, Math.max(0.02, spot[1])) * innerHeight}px)`;
   while (shown.length > 1 && shown[1][0] <= ctx.currentTime) shown.shift();
-  const k = playing && shown.length ? shown[0][1] : -1, m = $('mid'), name = lost ? T('noFace') : page === 'PAUSE' ? T('paused') : band.chord >= 0 ? chordName(band.key, band.mood, band.chord) : playing ? '♪' : T('first');
+  const k = playing && shown.length ? shown[0][1] : -1, m = $('mid'), name = lost ? T('noFace') : page === 'PAUSE' ? T('paused') : daw.on ? link.words?.chords?.[daw.chord] ?? 'D4WN' : band.chord >= 0 ? chordName(band.key, band.mood, band.chord) : playing ? '♪' : T('first');
   if (m.children[0].textContent !== name) { m.children[0].textContent = name; m.children[0].className = name.length > 6 ? 'long' : ''; }
   [...$('beats').children].forEach((b, i) => (b.className = k >= 0 && Math.floor(k / 4) % 4 === i ? 'on' : ''));
   const rec = band.rec === 'on', loop = rec || band.layers.length > 0;
@@ -254,9 +268,10 @@ let humNow = 0, humStart = 0;
 function humTo(x) {
   if (x === humNow) return;
   const t = ctx.currentTime;
-  if (humNow && t - humStart > 0.05) note({ what: 'tune', t: humStart, note: humNow, dur: t - humStart, vel: 0.8, sound: 'FLUTE', live: true });
+  if (humNow && !daw.on && t - humStart > 0.05) note({ what: 'tune', t: humStart, note: humNow, dur: t - humStart, vel: 0.8, sound: 'FLUTE', live: true });
   if (midiHum) send([0x80 | CHANNELS.tune, midiHum, 0], t);
-  midiHum = 0; humNow = x; humStart = t; band.setHum(x); if (S.own) synth.hum(x);
+  midiHum = 0; humNow = x; humStart = t; if (daw.on) { tellDaw(); return; }
+  band.setHum(x); if (S.own) synth.hum(x);
   if (x) { go(); if (port()) { send([0x90 | CHANNELS.tune, x, 96], t); midiHum = x; } }
 }
 function listen() {
@@ -264,13 +279,14 @@ function listen() {
   const now = performance.now(), dt = Math.min(100, now - mic.at); mic.at = now;
   mic.an.getFloatTimeDomainData(mic.buf);
   const q = pitch(mic.buf, ctx.sampleRate);
+  loud += (Math.min(1, Math.max(0, (20 * Math.log10(q.level + 1e-6) + 50) / 40)) - loud) * 0.3;                // -50 dB quiet, -10 dB loud
   floor += (q.level < floor ? 0.1 : 0.002) * (q.level - floor);                        // how loud the room is by itself
   if (S.press === 'sound' && !S.hum && press.sound.next(q.level > Math.max(0.035, floor * 5) ? 1 : 0, dt)) pressed = true;
-  if (S.hum && page !== 'PAUSE' && !learning) { hum.move(q, dt, Math.max(0.01, floor * 2.5)); humTo(hum.note ? snap(hum.note, band.key, band.mood) : 0); } else if (humNow) humTo(0);
+  if (S.hum && page !== 'PAUSE' && !learning) { hum.move(q, dt, Math.max(0.01, floor * 2.5)); humTo(hum.note ? (daw.on ? hum.note : snap(hum.note, band.key, band.mood)) : 0); } else if (humNow) humTo(0);
 }
 { // the clock runs on a thread of its own: a page's timers slow down when it is covered
   const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 25)'], { type: 'text/javascript' })));
-  w.onmessage = () => { if (ctx) { clock(); listen(); } };
+  w.onmessage = () => { if (!ctx) return; clock(); listen(); if (daw.on && performance.now() - told > 20) { told = performance.now(); tellDaw(); } };
 }
 
 /* ------------------------------------------------------------------------------------- start, settings --- */
@@ -297,6 +313,7 @@ async function start(way) {
   navigator.wakeLock?.request('screen').catch(() => {});
   if (S.hum) { S.hum = false; await setHum(true); }
   if (S.midi) await midiOpen();
+  link.start();
   await aimWith(way);
 }
 async function midiOpen() { try { midiAccess ||= await navigator.requestMIDIAccess(); } catch { S.midi = ''; } }
@@ -337,5 +354,5 @@ $('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen(
 words();
 requestAnimationFrame(frame);
 
-const api = { S, band, gaze, head, fire, open, onFace, loopEvents, songEvents, render, wav, learn, humTo, say, sure: -1, get ctx() { return ctx; }, get synth() { return synth; }, get song() { return song; }, get songSet() { return songSet; }, get field() { return field; }, get page() { return page; }, get tiles() { return tiles; }, get learning() { return learning; } };
+const api = { S, band, link, daw, gaze, head, fire, open, onFace, loopEvents, songEvents, render, wav, learn, humTo, say, sure: -1, get ctx() { return ctx; }, get synth() { return synth; }, get song() { return song; }, get songSet() { return songSet; }, get field() { return field; }, get page() { return page; }, get tiles() { return tiles; }, get learning() { return learning; } };
 window.y3 = api;                                              // (for the tests)

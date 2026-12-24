@@ -54,6 +54,21 @@ with sync_playwright() as p:
         r = q.evaluate("[...document.querySelectorAll('.f')].filter(f=>{const o=f.getBoundingClientRect();return [...f.children].some(c=>{const r=c.getBoundingClientRect();return r.width&&(r.left<o.left+4||r.right>o.right-4)})}).map(f=>f.innerText)"); g = q.evaluate("(()=>{const k=[...document.querySelector('#mid').children].map(c=>c.getBoundingClientRect());return k.every((r,i)=>!i||r.top>=k[i-1].bottom-1)})()"); ok(g, 'nothing overlaps in the middle'); ok(r == [], f'de {n}: words fit {r}')
     q.evaluate("y3.open('CHORDS'); y3.open('PAUSE'); y3.fire(1)"); ok(q.evaluate('y3.page') == 'PAUSE', 'PAUSE holds'); q.evaluate('y3.fire(0)'); ok(q.evaluate('y3.page') == 'CHORDS', 'and lets go')
     ok(q.errors == [], f'no errors {q.errors}'); q.context.close()
+    # D4WN beside it: an invented one that listens the way its NOTE FX does
+    import json, websockets.sync.server as wss
+    got = []
+    def d4wn(ws):
+        ws.send(json.dumps({'type': 'hello', 'product': 'D4WN', 'look': {'chords': ['Cm', 'Eb', 'Fm', 'Gm', 'Ab', 'Bb', 'Csus4'], 'notes': list('CEFGBCE')}}))
+        try:
+            for m in ws: got.append(json.loads(m))
+        except Exception: pass
+    ds = wss.serve(d4wn, '127.0.0.1', 47861); threading.Thread(target=ds.serve_forever, daemon=True).start()
+    q = page(); q.click('#way-pointer'); q.wait_for_function('y3.daw.on', timeout=9000); ok('Eb' in q.inner_text('#grid'), "D4WN's chords on the fields"); snap(q, '12-d4wn')
+    at(q, 1); q.wait_for_timeout(1300); ok(got and got[-1]['chord'] == 1 and got[-1]['field'] == 1, 'a look goes to D4WN'); ok(q.evaluate("y3.song.filter(e=>e.what==='chord'&&e.notes.length).length") == 0, '3Y3 itself is quiet')
+    q.evaluate("y3.open('MELODY'); y3.fire(2)"); q.wait_for_timeout(200); ok(sum('pick' in m for m in got) == 1 and [m['pick'] for m in got if 'pick' in m] == [2], 'one note, once'); q.evaluate('y3.humTo(61)'); q.wait_for_timeout(100); ok(got[-1]['hum'] == 61, 'a hum'); q.evaluate('y3.humTo(0)')
+    q.evaluate("y3.open('MORE')"); q.wait_for_timeout(200); snap(q, '13-d4wn-more'); ok('BEAT' not in q.inner_text('#grid'), 'only what D4WN needs'); n = len(got); q.wait_for_timeout(1000); ok(20 < len(got) - n < 45, f'{len(got) - n} messages a second')
+    q.evaluate("y3.open('MORE'); y3.tiles.findIndex(t=>t&&t.b==='STOP')>=0&&y3.fire(y3.tiles.findIndex(t=>t&&t.b==='STOP'))"); q.wait_for_timeout(150); ok(got[-1]['chord'] == -1, 'STOP')
+    ds.shutdown(); q.wait_for_function('!y3.daw.on', timeout=9000); q.evaluate("y3.open('CHORDS'); y3.fire(0)"); q.wait_for_timeout(700); ok(q.evaluate('y3.band.chord') == 0, 'D4WN gone: it plays by itself again'); ok(q.errors == [], f'no errors {q.errors}'); q.context.close()
     # eyes and head with an invented face (the real tracker is tested where its model can be loaded: test/face.py)
     q = page()
     q.evaluate("""() => { window.look = { x: .5, y: .5, yaw: 0, pit: 0, bl: 0 }; const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * .06;
