@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Y3 – Play music with your eyes · SWTD AUDIO</title>
+<meta name="description" content="3Y3 lets you make music without your hands: look at a field and it plays, hum a melody, or use one single key. Eyes, head, eye tracker or switch. Always in time and in tune. Free, in the browser, nothing uploaded.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="3Y3 – Play music with your eyes">
+<meta property="og:description" content="Eyes, head, voice or one single key: music without hands. Free, by SWTD AUDIO.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='9'/%3E%3Cpath d='M6 22c5-8 10-11 16-11s11 3 16 11c-5 8-10 11-16 11S11 30 6 22z' fill='none' stroke='%2300d4ff' stroke-width='2.6'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%2300d4ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="grid" aria-label="3Y3"></main>
+<div id="dot" hidden></div>
+<div id="learn" hidden><i></i><p></p></div>
+<div id="toast" role="status" hidden></div>
+<video id="cam" playsinline muted></video>
+<section id="intro">
+  <div class="in">
+    <button id="lang" class="chip"></button>
+    <div class="brand">SWTD AUDIO</div>
+    <h1>3Y3</h1>
+    <p class="lead" data-t="lead"></p>
+    <p data-t="sub"></p>
+    <h2 data-t="how"></h2>
+    <div class="ways" id="ways"></div>
+    <p class="small"><span data-t="click"></span><br><span data-t="priv"></span></p>
+  </div>
+</section>
+<section id="panel" hidden>
+  <div class="in">
+    <header><b data-t="settings"></b><button class="chip" id="full" data-t="full"></button><button class="chip" id="close" data-t="close"></button></header>
+    <div id="rows"></div>
+  </div>
+</section>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

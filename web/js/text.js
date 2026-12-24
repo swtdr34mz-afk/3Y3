@@ -1,0 +1,33 @@
+// 3Y3 - every word on the screen, in English and German
+export const TEXT = {
+  en: {
+    lead: 'Make music with your eyes, your head or one single key.', sub: 'Look at a field until it is full and it plays. Always in time, always in tune.',
+    how: 'HOW DO YOU PLAY?', eyes: 'EYES', eyesT: 'Your webcam sees where you look. Learns your eyes in 20 seconds.', head: 'HEAD', headT: 'Turn your head a little. Steadier than the eyes on most webcams.',
+    pointer: 'MOUSE OR EYE TRACKER', pointerT: 'Everything that moves the mouse pointer: a real eye tracker, a mouth mouse, a trackball.', key: 'ONE KEY', keyT: 'The fields light up in turn. A key, a blink, your mouth or a sound takes one.',
+    priv: 'The camera picture and your voice never leave this computer. No account, free.', click: 'Someone has to click here once. After that, no hands needed.',
+    CHORDS: 'CHORDS', MELODY: 'MELODY', BEAT: 'BEAT', LOOP: 'LOOP', SOUND: 'SOUND', SETUP: 'SETUP', PAUSE: 'PAUSE', MORE: 'MORE', STOPALL: 'STOP', goon: 'GO ON', paused: 'PAUSED', pausedT: 'Nothing plays by accident now',
+    kick: 'KICK', snare: 'SNARE', hats: 'HATS', perc: 'CLICKS', bass: 'BASS', arp: 'RUNS', off: 'off', record: 'RECORD', armed: 'WAIT ...', recording: 'STOP REC', undo: 'UNDO', clear: 'CLEAR', bars: 'BARS', saveLoop: 'SAVE LOOP', saveSong: 'SAVE SONG', newSong: 'NEW SONG',
+    layers: (n) => (n === 1 ? '1 layer' : `${n} layers`), chordSound: 'CHORDS', tuneSound: 'MELODY', keyT2: 'KEY', mood: 'MOOD', slower: 'SLOWER', faster: 'FASTER', space: 'SPACE',
+    quicker: 'QUICKER', calmer: 'CALMER', learn: 'LEARN EYES', centre: 'CENTRE HEAD', restart: 'START OVER', humOn: 'HUM', softer: 'SOFTER', louder: 'LOUDER', dot: 'DOT', on: 'on', sec: 's',
+    rest: 'rest here', first: 'Look at a chord', noFace: 'I can\'t see you', loading: 'Loading ...', camNo: 'No camera. Allow it, or play with the mouse.', micNo: 'No microphone. Allow it in the browser.', humHint: 'Hum a melody. Headphones help.',
+    look: 'Look at the dot', sure: (n) => `${n} of 9 fields are sure`, good: 'Let\'s play.', soso: 'More light on your face helps. You can always learn again.', bad: 'Your camera can\'t see your eyes well enough. Using your head instead: turn it a little.',
+    saved: 'Saved to your downloads', nothing: 'Nothing played yet', saving: 'Saving ...', cleared: 'Loop cleared', fresh: 'A new song', barsFixed: 'Clear the loop first', trackerNo: 'The face tracker did not load. Use the mouse or a key.',
+    settings: 'SETTINGS', full: 'FULL SCREEN', close: 'CLOSE', aim: 'Aim with', press: 'Play a field by', dwell: 'looking', blink: 'a long blink', mouth: 'opening the mouth', brows: 'raising the brows', sound: 'a sound', switch: 'a key (space)', time: 'Time until it plays', pace: 'Time per field', reach: 'Head movement', camera: 'Camera',
+    midi: 'Play synths over MIDI', midiOff: 'off', own: 'Play 3Y3\'s own sounds', midiFile: 'SONG AS MIDI FILE', midiHint: 'Channels: 1 chords, 2 melody, 3 bass, 4 runs, 10 drums. For a DAW on Windows you need a virtual port (loopMIDI).', lang: 'DEUTSCH', helper: 'for helpers', tip: 'Light on the face, not behind it. Camera at eye level, about an arm\'s length away.',
+  },
+  de: {
+    lead: 'Mach Musik mit den Augen, dem Kopf oder einer einzigen Taste.', sub: 'Schau ein Feld an, bis es voll ist, dann klingt es. Immer im Takt, immer passend.',
+    how: 'WIE SPIELST DU?', eyes: 'AUGEN', eyesT: 'Die Webcam sieht, wohin du schaust. Sie lernt deine Augen in 20 Sekunden.', head: 'KOPF', headT: 'Den Kopf ein wenig drehen. Mit den meisten Webcams ruhiger als die Augen.',
+    pointer: 'MAUS ODER EYE-TRACKER', pointerT: 'Alles, was den Mauszeiger bewegt: ein echter Eye-Tracker, eine Mundmaus, ein Trackball.', key: 'EINE TASTE', keyT: 'Die Felder leuchten nacheinander auf. Eine Taste, ein Blinzeln, der Mund oder ein Laut wählt eins.',
+    priv: 'Kamerabild und Stimme verlassen diesen Computer nie. Kein Konto, kostenlos.', click: 'Hier muss einmal jemand klicken. Danach geht alles ohne Hände.',
+    CHORDS: 'AKKORDE', MELODY: 'MELODIE', BEAT: 'BEAT', LOOP: 'LOOP', SOUND: 'KLANG', SETUP: 'EINSTELLEN', PAUSE: 'PAUSE', MORE: 'MEHR', STOPALL: 'STOPP', goon: 'WEITER', paused: 'PAUSE', pausedT: 'Jetzt klingt nichts aus Versehen',
+    kick: 'KICK', snare: 'SNARE', hats: 'HATS', perc: 'KLICKS', bass: 'BASS', arp: 'LÄUFE', off: 'aus', record: 'AUFNEHMEN', armed: 'GLEICH ...', recording: 'FERTIG', undo: 'ZURÜCK', clear: 'LEEREN', bars: 'TAKTE', saveLoop: 'LOOP SICHERN', saveSong: 'SONG SICHERN', newSong: 'NEUER SONG',
+    layers: (n) => (n === 1 ? '1 Spur' : `${n} Spuren`), chordSound: 'AKKORDE', tuneSound: 'MELODIE', keyT2: 'TONART', mood: 'STIMMUNG', slower: 'LANGSAMER', faster: 'SCHNELLER', space: 'RAUM',
+    quicker: 'SCHNELLER', calmer: 'RUHIGER', learn: 'AUGEN LERNEN', centre: 'KOPF MITTIG', restart: 'VON VORN', humOn: 'SUMMEN', softer: 'LEISER', louder: 'LAUTER', dot: 'PUNKT', on: 'an', sec: 's',
+    rest: 'hier ausruhen', first: 'Schau einen Akkord an', noFace: 'Ich sehe dich nicht', loading: 'Lädt ...', camNo: 'Keine Kamera. Erlaube sie oder spiel mit der Maus.', micNo: 'Kein Mikrofon. Erlaube es im Browser.', humHint: 'Summ eine Melodie. Am besten mit Kopfhörern.',
+    look: 'Schau auf den Punkt', sure: (n) => `${n} von 9 Feldern sitzen`, good: 'Los geht\'s.', soso: 'Mehr Licht im Gesicht hilft. Du kannst jederzeit neu lernen.', bad: 'Die Kamera erkennt deine Augen nicht gut genug. Jetzt geht es mit dem Kopf: ein wenig drehen.',
+    saved: 'Liegt in deinen Downloads', nothing: 'Noch nichts gespielt', saving: 'Sichert ...', cleared: 'Loop ist leer', fresh: 'Ein neuer Song', barsFixed: 'Erst den Loop leeren', trackerNo: 'Die Gesichtserkennung lädt nicht. Nimm die Maus oder eine Taste.',
+    settings: 'EINSTELLUNGEN', full: 'VOLLBILD', close: 'SCHLIESSEN', aim: 'Zielen mit', press: 'Ein Feld spielen durch', dwell: 'Hinschauen', blink: 'langes Blinzeln', mouth: 'Mund öffnen', brows: 'Brauen heben', sound: 'einen Laut', switch: 'eine Taste (Leertaste)', time: 'Zeit, bis es klingt', pace: 'Zeit pro Feld', reach: 'Kopfbewegung', camera: 'Kamera',
+    midi: 'Synths über MIDI spielen', midiOff: 'aus', own: 'Eigene Klänge von 3Y3 spielen', midiFile: 'SONG ALS MIDI-DATEI', midiHint: 'Kanäle: 1 Akkorde, 2 Melodie, 3 Bass, 4 Läufe, 10 Drums. Für eine DAW unter Windows brauchst du einen virtuellen Port (loopMIDI).', lang: 'ENGLISH', helper: 'für Helfer', tip: 'Licht aufs Gesicht, nicht dahinter. Kamera auf Augenhöhe, etwa eine Armlänge entfernt.',
+  },
+};

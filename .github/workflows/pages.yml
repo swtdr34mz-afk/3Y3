@@ -1,0 +1,58 @@
+# Tests 3Y3 and publishes web/ on GitHub Pages: https://swtdr34mz-afk.github.io/3Y3/
+# The face tracker's files (Google's MediaPipe tasks-vision, Apache 2.0, and its face model) are put next to the page, so
+# the app loads nothing from other sites. (Settings -> Pages -> Source: GitHub Actions, once.)
+name: pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test/logic.test.mjs
+      - name: the page, with the tracker's files
+        run: |
+          mkdir -p _site/vendor/tasks-vision && cp -R web/. _site/
+          v=$(sed -n "s/^const MP_VERSION = '\(.*\)';/\1/p" web/js/tracker.js)
+          npm pack "@mediapipe/tasks-vision@$v" --silent && tar xzf mediapipe-tasks-vision-*.tgz
+          cp package/vision_bundle.mjs _site/vendor/tasks-vision/ && cp -R package/wasm _site/vendor/tasks-vision/
+          curl -fsSL --retry 5 --retry-delay 5 -o _site/vendor/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          touch _site/.nojekyll
+      - name: the page in Chrome, and a real face
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          pip install -q playwright
+          python3 test/page.py
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          curl -fsSL --retry 5 -o face.jpg https://storage.googleapis.com/mediapipe-assets/portrait.jpg
+          ffmpeg -loglevel error -y -loop 1 -i face.jpg -t 4 -r 15 -vf "scale=640:480:force_original_aspect_ratio=decrease,pad=640:480:(ow-iw)/2:(oh-ih)/2" -pix_fmt yuvj420p film.mjpeg
+          python3 test/face.py _site "$PWD/film.mjpeg"
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
