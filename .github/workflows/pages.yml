@@ -35,7 +35,7 @@ jobs:
         env:
           CHROME: /usr/bin/google-chrome
         run: |
-          pip install -q playwright
+          pip install -q playwright websockets
           python3 test/page.py
           sudo apt-get install -y -q ffmpeg >/dev/null
           curl -fsSL --retry 5 -o face.jpg https://storage.googleapis.com/mediapipe-assets/portrait.jpg
