@@ -346,7 +346,7 @@ async function panel(on) {
   const file = el('button', 'chip', T('midiFile')); file.onclick = saveMidi;
   out.push(row(T('midi'), midi, own, file, el('small', '', T('midiHint'))));
   const lang = el('button', 'chip', T('lang')); lang.onclick = () => { $('lang').click(); panel(true); };
-  out.push(row('3Y3', lang, Object.assign(el('a', '', 'Discord'), { href: 'https://discord.gg/38wPnGZb7', target: '_blank', style: 'color:var(--cyan)' }), Object.assign(el('a', '', 'Ko-fi'), { href: 'https://ko-fi.com/swtdr34mz', target: '_blank', style: 'color:var(--cyan)' })));
+  out.push(row('3Y3', lang, Object.assign(el('a', '', 'Discord'), { href: 'https://discord.gg/QEp8KqBcdG', target: '_blank', style: 'color:var(--cyan)' }), Object.assign(el('a', '', 'Ko-fi'), { href: 'https://ko-fi.com/swtdr34mz', target: '_blank', style: 'color:var(--cyan)' })));
   if (!$('panel').hidden) rows.replaceChildren(...out);
 }
 $('close').onclick = () => panel(false);
