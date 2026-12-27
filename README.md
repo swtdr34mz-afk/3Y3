@@ -18,4 +18,4 @@ Someone has to click once at the start (browsers want that before they play soun
 
 A webcam is not a medical eye tracker. If the eyes don't work well: more light on the face, or HEAD.
 
-[Discord](https://discord.gg/38wPnGZb7) · [Ko-fi](https://ko-fi.com/swtdr34mz) · Face tracking: Google MediaPipe (Apache 2.0)
+[Discord](https://discord.gg/QEp8KqBcdG) · [Ko-fi](https://ko-fi.com/swtdr34mz) · Face tracking: Google MediaPipe (Apache 2.0)
